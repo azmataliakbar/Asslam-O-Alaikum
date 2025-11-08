@@ -31,7 +31,10 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- **I. Simplicity**: Does the proposed solution adhere to the principle of simplicity?
+- **II. Cross-Browser Compatibility**: Have cross-browser compatibility considerations been addressed?
+- **III. Responsiveness**: Is the design responsive and tested on screen sizes from 270px and up?
+- **IV. Standardization**: Does the implementation use standard HTML and CSS?
 
 ## Project Structure
 
