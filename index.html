@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Greeting</title>
+    <!-- Load Tailwind CSS for utility classes -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and apply responsive design -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        /* Custom variables for animation timings */
+        :root {
+            --speed-l1: 3s;     /* Duration for typing line 1 */
+            --steps-l1: 27;     /* Characters in "Asslam O Alaikum Everyone!" */
+            --speed-l2: 2s;     /* Duration for typing line 2 */
+            --steps-l2: 19;     /* Characters in "May ALLAH Bless You" */
+            --delay-l2: 3.5s;   /* Start line 2 animation after line 1 finishes and pauses */
+            --delay-sig: 6s;    /* Delay signature appearance */
+            --cursor-delay: 0.5s; /* Delay before cursor blink starts */
+        }
+
+        /* --- Keyframe Definitions --- */
+
+        /* Typing effect: increases the width of the text container using discrete steps (one step per character) */
+        @keyframes typing-l1 {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        @keyframes typing-l2 {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        /* Cursor blink effect */
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        /* Animation class for the first line */
+        .animated-line-1 {
+            /* Typing animation: constant speed for each step */
+            animation: typing-l1 var(--speed-l1) steps(var(--steps-l1)) forwards, 
+                       blink 0.75s step-end infinite;
+            overflow: hidden; /* Clips the text before it's typed */
+            white-space: nowrap;
+            border-right: 0.15em solid #059669; /* Green Cursor */
+        }
+
+        /* Animation class for the second line (starts after line 1 finishes) */
+        .animated-line-2 {
+            /* Typing animation */
+            animation: typing-l2 var(--speed-l2) steps(var(--steps-l2)) var(--delay-l2) forwards, 
+                       blink 0.75s step-end infinite;
+            overflow: hidden;
+            white-space: nowrap;
+            border-right: 0.15em solid #3b82f6; /* Blue Cursor */
+            width: 0; /* Starts hidden */
+            opacity: 0; /* Starts fully invisible */
+            
+            /* Fade in line 2 when typing starts and prevent cursor from blinking too early */
+            animation-delay: var(--delay-l2); 
+            animation-fill-mode: forwards;
+        }
+
+        /* Signature fade in */
+        .signature {
+            animation: fadeIn 1s ease-out var(--delay-sig) forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Text Sizing (using media queries for fine-tuning beyond Tailwind's defaults) */
+        .typing-container {
+            /* Default for small screens (270px+) */
+            font-size: 1.25rem; /* text-xl */
+            line-height: 1.75rem; /* leading-7 */
+            max-width: 90vw;
+        }
+
+        @media (min-width: 640px) { /* sm breakpoint */
+            .typing-container {
+                font-size: 2.25rem; /* sm:text-4xl */
+                line-height: 2.5rem; /* sm:leading-10 */
+            }
+        }
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .typing-container {
+                font-size: 3rem; /* lg:text-5xl */
+                line-height: 1;
+            }
+        }
+
+        /* Hide the cursor after all typing is complete */
+        .hide-cursor-l1 {
+            animation: hideCursor 0.1s linear calc(var(--speed-l1) + var(--cursor-delay)) forwards;
+            border-right: none !important;
+        }
+
+        .hide-cursor-l2 {
+            animation: hideCursor 0.1s linear calc(var(--speed-l2) + var(--delay-l2) + var(--cursor-delay)) forwards;
+            border-right: none !important;
+        }
+
+        @keyframes hideCursor {
+            to { border-right-color: transparent; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 min-h-screen flex items-center justify-center p-4 font-inter">
+
+    <div class="text-center space-y-8 typing-container font-extrabold">
+
+        <!-- Typing Line 1 -->
+        <p id="line1" class="text-emerald-400 hide-cursor-l1">
+            <span class="animated-line-1 inline-block">Asslam O Alaikum Everyone!</span>
+        </p>
+        
+        <!-- Typing Line 2 -->
+        <p id="line2" class="text-blue-400">
+            <span class="animated-line-2 inline-block">May ALLAH Bless You</span>
+        </p>
+
+        <!-- Static Signature -->
+        <div class="signature pt-8 md:pt-12 text-gray-500 text-xl md:text-3xl font-bold">
+            <p>With Best Wishes!</p>
+            <p class="text-gray-300 mt-2 text-2xl md:text-4xl">Azmat Ali</p>
+        </div>
+
+    </div>
+
+    <script>
+        // Use JavaScript to manage the sequential visibility of the lines,
+        // although the core animation is pure CSS.
+
+        const line1Span = document.querySelector('.animated-line-1');
+        const line2Span = document.querySelector('.animated-line-2');
+
+        // Step 1: Hide line 2 initially (CSS handles the animation start)
+        // We use an external class change to trigger the cursor visibility switch precisely
+        const L1_DURATION_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed-l1')) * 1000;
+        const L2_DELAY_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--delay-l2')) * 1000;
+        
+        setTimeout(() => {
+            // When L1 typing finishes, remove its blinking cursor
+            line1Span.classList.remove('animated-line-1');
+            line1Span.style.borderRight = 'none';
+        }, L1_DURATION_MS);
+        
+        setTimeout(() => {
+            // When L2 animation starts (delay L2), make it visible
+            line2Span.style.opacity = 1;
+        }, L2_DELAY_MS);
+        
+        // Final clean up (optional: remove L2 cursor when the whole sequence is done)
+        const L2_DURATION_MS = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--speed-l2')) * 1000;
+        const totalDuration = L2_DELAY_MS + L2_DURATION_MS + 500; // 500ms for extra pause
+        
+        setTimeout(() => {
+            line2Span.classList.remove('animated-line-2');
+            line2Span.style.borderRight = 'none';
+        }, totalDuration);
+
+        // Ensures the layout is ready
+        window.onload = function() {
+            // No need for further JS, but good practice to have this structure
+            console.log("Animation page loaded.");
+        };
+
+    </script>
+</body>
+</html>

@@ -208,3 +208,9 @@ Wait for consent; never auto-create ADRs. Group related decisions (stacks, authe
 
 ## Code Standards
 See `.specify/memory/constitution.md` for code quality, testing, performance, security, and architecture principles.
+
+## Active Technologies
+- HTML5, CSS3 + None (001-animated-greeting-page)
+
+## Recent Changes
+- 001-animated-greeting-page: Added HTML5, CSS3 + None
